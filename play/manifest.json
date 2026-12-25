@@ -1,0 +1,10 @@
+{
+  "manifest_version": 1,
+  "id": "com.antigem.frostline",
+  "name": "Sector Zero",
+  "version": "1.2.1",
+  "description": "Sector Zero — tactical real-time war on a frozen front: 6 unit types, destructible buildings & bridges, tactical cover, commander abilities, base upgrades, veterancy, blizzards and day/night lighting across 3 maps and 3 modes.",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "theme_color": "#232c2b"
+}

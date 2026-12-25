@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#182226">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Sector Zero</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="stage" aria-label="Sector Zero battlefield"></canvas>
+
+  <!-- ================= IN-GAME HUD ================= -->
+  <div id="hud" class="hidden" aria-live="off">
+    <header class="hud-top">
+      <div class="hud-card">
+        <div class="hud-row1">
+          <div class="tickets">
+            <div class="tk-top">
+              <span class="tk-num" id="hudTickets">120</span>
+              <span class="tk-lab" data-i18n="tickets"></span>
+            </div>
+            <div class="tk-bar"><i id="hudTicketsBar"></i></div>
+          </div>
+
+          <div class="towns" id="hudTowns">
+            <button class="diamond" data-town="A" type="button" aria-label="Town A"><i class="dl-in"><b>A</b></i></button>
+            <button class="diamond" data-town="B" type="button" aria-label="Town B"><i class="dl-in"><b>B</b></i></button>
+            <button class="diamond" data-town="C" type="button" aria-label="Town C"><i class="dl-in"><b>C</b></i></button>
+          </div>
+
+          <div class="enemy">
+            <div class="en-top"><span class="en-approx">≈</span><span id="hudEnemy">0</span></div>
+            <div class="en-lab" data-i18n="enemy"></div>
+          </div>
+
+          <button id="btnTech" class="tech-btn" type="button" aria-label="Tech Upgrades">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v5c0 4.5-3 8.1-7 9-4-.9-7-4.5-7-9V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v6M9 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <b id="techCount">0/4</b>
+          </button>
+
+          <button id="btnPause" class="icon-btn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+          </button>
+        </div>
+
+        <div class="hud-row2">
+          <div class="timer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.5" r="7.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 8.4v4.4l2.9 1.8M9.5 3.4h5M12 3.4v1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <b id="hudTimer">20:00</b>
+          </div>
+          <div class="hud-status" id="hudStatus"></div>
+          <div class="hud-atmos" id="hudAtmos"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="mid-top">
+      <div class="mini-wrap">
+        <canvas id="minimap" width="240" height="200" aria-label="Minimap"></canvas>
+      </div>
+      <div id="notes" class="notes"></div>
+    </div>
+
+    <!-- Commander Abilities Side Rail -->
+    <div id="abRail" class="ab-rail">
+      <button class="ab-btn" data-ab="arty" type="button">
+        <span class="ab-ico"><svg viewBox="0 0 24 24"><path d="M4 20l9-12M9 20l5-7M14 20l5-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="5" r="2" fill="currentColor"/></svg></span>
+        <span class="ab-name" data-i18n="ab_arty"></span>
+        <span class="ab-cost">35</span>
+      </button>
+      <button class="ab-btn" data-ab="smoke" type="button">
+        <span class="ab-ico"><svg viewBox="0 0 24 24"><path d="M6 16a4 4 0 0 1 1-7.8A5 5 0 0 1 16.8 9 3.5 3.5 0 0 1 18 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <span class="ab-name" data-i18n="ab_smoke"></span>
+        <span class="ab-cost">15</span>
+      </button>
+      <button class="ab-btn" data-ab="repair" type="button">
+        <span class="ab-ico"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-2.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
+        <span class="ab-name" data-i18n="ab_repair"></span>
+        <span class="ab-cost">20</span>
+      </button>
+      <button class="ab-btn" data-ab="drone" type="button">
+        <span class="ab-ico"><svg viewBox="0 0 24 24"><path d="M12 4l8 12-8-3-8 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="18" r="2" fill="currentColor"/></svg></span>
+        <span class="ab-name" data-i18n="ab_drone"></span>
+        <span class="ab-cost">18</span>
+      </button>
+    </div>
+
+    <div class="bottom-stack">
+      <div class="bottom-inner">
+        <div id="hint" class="hint"></div>
+
+        <div id="selbar" class="selbar hidden">
+          <div class="sel-ico" id="selIcon"></div>
+          <div class="sel-info">
+            <div class="sel-name"><span id="selName"></span><em id="selCount"></em><i id="selMeta" class="sel-meta"></i></div>
+            <div class="sel-hp-row">
+              <div class="sel-hp"><i id="selHp"></i></div>
+              <span class="sel-hpnum" id="selHpNum"></span>
+            </div>
+          </div>
+          <button id="btnBarrage" class="barrage-btn hidden" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L14 6M10 19l4-5.5M14 19l4-5.5M18.5 7.5l1.8-2.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19.6" cy="4.6" r="1.7"/></svg>
+            <span id="barrageLabel">BARRAGE</span>
+          </button>
+          <button id="btnDeselect" class="x-btn" type="button" aria-label="Deselect">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="bottombar">
+          <div class="cp-box" id="cpBox">
+            <div class="cp-lab" data-i18n="cp"></div>
+            <div class="cp-val" id="hudCP">45</div>
+            <div class="cp-rate" id="hudCPRate">+3.2/s</div>
+          </div>
+          <div class="cards" id="cards">
+            <button class="card" data-unit="infantry" type="button">
+              <span class="card-ico" data-icon="infantry"></span>
+              <span class="card-txt"><b data-i18n="u_infantry_short"></b><i class="card-cost"><em class="cp-dot"></em><b data-cost="infantry">15</b></i></span>
+            </button>
+            <button class="card" data-unit="sniper" type="button">
+              <span class="card-ico" data-icon="sniper"></span>
+              <span class="card-txt"><b data-i18n="u_sniper_short"></b><i class="card-cost"><em class="cp-dot"></em><b data-cost="sniper">24</b></i></span>
+            </button>
+            <button class="card" data-unit="atgm" type="button">
+              <span class="card-ico" data-icon="atgm"></span>
+              <span class="card-txt"><b data-i18n="u_atgm_short"></b><i class="card-cost"><em class="cp-dot"></em><b data-cost="atgm">30</b></i></span>
+            </button>
+            <button class="card" data-unit="recon" type="button">
+              <span class="card-ico" data-icon="recon"></span>
+              <span class="card-txt"><b data-i18n="u_recon_short"></b><i class="card-cost"><em class="cp-dot"></em><b data-cost="recon">22</b></i></span>
+            </button>
+            <button class="card" data-unit="tank" type="button">
+              <span class="card-ico" data-icon="tank"></span>
+              <span class="card-txt"><b data-i18n="u_tank_short"></b><i class="card-cost"><em class="cp-dot"></em><b data-cost="tank">45</b></i></span>
+            </button>
+            <button class="card" data-unit="mlrs" type="button">
+              <span class="card-ico" data-icon="mlrs"></span>
+              <span class="card-txt"><b data-i18n="u_mlrs_short"></b><i class="card-cost"><em class="cp-dot"></em><b data-cost="mlrs">55</b></i></span>
+            </button>
+          </div>
+          <button id="btnAll" class="all-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><path d="M13.5 16.5h6M16.5 13.5v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <b data-i18n="all"></b>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <section id="menu" class="overlay menu hidden">
+    <div class="menu-wrap">
+      <div class="menu-head">
+        <div class="overline"><i class="ov-d"></i><span data-i18n="overline"></span><i class="ov-d"></i></div>
+        <h1 class="title" dir="ltr" aria-label="Sector Zero"><span class="t-top">SECTOR</span><span class="t-bot">ZERO</span></h1>
+        <div class="tagline"><i></i><span data-i18n="tagline"></span><i></i></div>
+        <p class="menu-sub" data-i18n="menuSub"></p>
+      </div>
+
+      <div class="menu-panel">
+        <button id="btnNew" class="btn primary wide" type="button">
+          <span class="btn-ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.6"/></svg>
+          </span>
+          <b data-i18n="newBattle"></b>
+        </button>
+        <button id="btnContinue" class="btn ghost wide hidden" type="button">
+          <span class="btn-ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+          </span>
+          <b data-i18n="continue"></b>
+        </button>
+        <div class="save-line" id="saveLine"></div>
+
+        <div class="diff-row">
+          <span class="diff-lab" data-i18n="mapLabel"></span>
+          <div class="seg" id="mapSeg" role="group">
+            <button data-map="crossroads" type="button" data-i18n="map_crossroads"></button>
+            <button data-map="bridges" type="button" data-i18n="map_bridges"></button>
+            <button data-map="railyard" type="button" data-i18n="map_railyard"></button>
+          </div>
+        </div>
+
+        <div class="diff-row">
+          <span class="diff-lab" data-i18n="modeLabel"></span>
+          <div class="seg" id="modeSeg" role="group">
+            <button data-mode="conquest" type="button" data-i18n="mode_conquest"></button>
+            <button data-mode="blitz" type="button" data-i18n="mode_blitz"></button>
+            <button data-mode="defense" type="button" data-i18n="mode_defense"></button>
+          </div>
+        </div>
+
+        <div class="diff-row">
+          <span class="diff-lab" data-i18n="difficulty"></span>
+          <div class="seg" id="diffSeg" role="group">
+            <button data-diff="easy" type="button" data-i18n="easy"></button>
+            <button data-diff="normal" type="button" data-i18n="normal"></button>
+            <button data-diff="hard" type="button" data-i18n="hard"></button>
+          </div>
+        </div>
+
+        <div class="menu-tools menu-tools3">
+          <button id="btnHow" class="tool" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.4 9.6a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1"/></svg>
+            <span data-i18n="howToPlay"></span>
+          </button>
+          <button id="btnRecords" class="tool" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span data-i18n="recordsBtn"></span>
+          </button>
+          <button id="btnSettings" class="tool" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zm8.2 4.6l1.7 1.3-1.7 3-2.1-.6-1.5 1-.4 2.2h-3.4l-.4-2.2-1.5-1-2.1.6-1.7-3 1.7-1.3v-1.9l-1.7-1.3 1.7-3 2.1.6 1.5-1 .4-2.2h3.4l.4 2.2 1.5 1 2.1-.6 1.7 3-1.7 1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span data-i18n="settings"></span>
+          </button>
+        </div>
+        <div class="menu-tools">
+          <button id="btnLang" class="tool" type="button"><span data-i18n="langBtn"></span></button>
+          <button id="btnSound" class="tool" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3.4L12 5.6v12.8l-4.6-4H4z" fill="currentColor"/><path class="snd-on" d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path class="snd-off" d="M15.4 9.4l4.4 5.2M19.8 9.4l-4.4 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <span id="soundLabel" data-i18n="soundOn"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-foot">
+        <div class="credit-line"><b data-i18n="devStudio"></b><i></i><span data-i18n="devRole"></span></div>
+        <div class="foot-ver"><span dir="ltr">SECTOR ZERO v1.2.1</span> · <span data-i18n="tagline"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TUTORIAL ================= -->
+  <section id="tutorial" class="overlay modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet tut-sheet">
+      <div class="sheet-head">
+        <span class="sheet-over" data-i18n="tutorialTitle"></span>
+        <button class="x-btn" id="tutClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="tut-body">
+        <div class="tut-visual">
+          <span class="tut-num" id="tutNum">01</span>
+          <div class="tut-ico" id="tutIco"></div>
+        </div>
+        <h2 id="tutTitle"></h2>
+        <p id="tutText"></p>
+      </div>
+      <div class="tut-dots" id="tutDots"></div>
+      <div class="tut-actions">
+        <button id="tutPrev" class="btn ghost sm" type="button"><span data-i18n="back"></span></button>
+        <button id="tutNext" class="btn primary grow" type="button"><span id="tutNextLabel"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BASE UPGRADES ================= -->
+  <section id="upgrades" class="overlay modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet upg-sheet">
+      <div class="sheet-head">
+        <span class="sheet-over" data-i18n="upgOver"></span>
+        <button class="x-btn" id="upgClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="upg-top">
+        <h2 class="sheet-title" data-i18n="upgTitle"></h2>
+        <span class="upg-cp" id="upgCP">0 CP</span>
+      </div>
+      <div class="upg-list" id="upgList"></div>
+      <button id="upgDone" class="btn primary wide" type="button"><b data-i18n="done"></b></button>
+    </div>
+  </section>
+
+  <!-- ================= RECORDS & ACHIEVEMENTS ================= -->
+  <section id="records" class="overlay modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet rec-sheet">
+      <div class="sheet-head">
+        <span class="sheet-over" data-i18n="recordsOver"></span>
+        <button class="x-btn" id="recClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <h2 class="sheet-title" data-i18n="recordsTitle"></h2>
+      <div class="pause-stats" id="recSummary"></div>
+      <div class="rec-sub" data-i18n="achTitle"></div>
+      <div class="ach-list" id="achList"></div>
+      <button id="recDone" class="btn primary wide" type="button"><b data-i18n="done"></b></button>
+    </div>
+  </section>
+
+  <!-- ================= PAUSE ================= -->
+  <section id="pause" class="overlay modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet pause-sheet">
+      <div class="sheet-head"><span class="sheet-over" data-i18n="overline"></span></div>
+      <h2 class="sheet-title" data-i18n="paused"></h2>
+      <div class="pause-stats" id="pauseStats"></div>
+      <button id="btnResume" class="btn primary wide" type="button">
+        <span class="btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span>
+        <b data-i18n="resume"></b>
+      </button>
+      <div class="pause-grid">
+        <button id="btnRestart" class="btn ghost" type="button"><span data-i18n="restart"></span></button>
+        <button id="btnPauseSettings" class="btn ghost" type="button">
+          <svg class="pg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zm8.2 4.6l1.7 1.3-1.7 3-2.1-.6-1.5 1-.4 2.2h-3.4l-.4-2.2-1.5-1-2.1.6-1.7-3 1.7-1.3v-1.9l-1.7-1.3 1.7-3 2.1.6 1.5-1 .4-2.2h3.4l.4 2.2 1.5 1 2.1-.6 1.7 3-1.7 1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-i18n="settings"></span>
+        </button>
+        <button id="btnPauseHow" class="btn ghost" type="button"><span data-i18n="howToPlay"></span></button>
+        <button id="btnPauseSound" class="btn ghost" type="button"><span id="pauseSoundLabel" data-i18n="soundOn"></span></button>
+        <button id="btnToMenu" class="btn ghost span2" type="button"><span data-i18n="mainMenu"></span></button>
+      </div>
+      <div id="confirmBox" class="confirm hidden">
+        <p id="confirmText"></p>
+        <div class="confirm-actions">
+          <button id="confirmYes" class="btn danger sm" type="button" data-i18n="yes"></button>
+          <button id="confirmNo" class="btn ghost sm" type="button" data-i18n="no"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="settings" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet set-sheet">
+      <div class="sheet-head">
+        <span class="sheet-over" data-i18n="settingsOver"></span>
+        <button class="x-btn" id="setClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <h2 class="sheet-title" id="setTitle" data-i18n="settings"></h2>
+
+      <div class="set-block">
+        <div class="set-lab">
+          <span data-i18n="graphics"></span>
+          <em id="qHint"></em>
+        </div>
+        <div class="seg seg-q" id="qSeg" role="group">
+          <button data-q="veryhigh" type="button" data-i18n="qVeryHigh"></button>
+          <button data-q="medium" type="button" data-i18n="qMedium"></button>
+          <button data-q="low" type="button" data-i18n="qLow"></button>
+        </div>
+      </div>
+
+      <div class="set-grid">
+        <button class="set-tog" id="setSound" type="button" aria-pressed="true">
+          <span class="set-tog-lab" data-i18n="soundOpt"></span>
+          <i class="sw"><b></b></i>
+        </button>
+        <button class="set-tog" id="setShake" type="button" aria-pressed="true">
+          <span class="set-tog-lab" data-i18n="shakeOpt"></span>
+          <i class="sw"><b></b></i>
+        </button>
+        <button class="set-tog" id="setBadges" type="button" aria-pressed="true">
+          <span class="set-tog-lab" data-i18n="badgesOpt"></span>
+          <i class="sw"><b></b></i>
+        </button>
+        <button class="set-tog" id="setHaptics" type="button" aria-pressed="true">
+          <span class="set-tog-lab" data-i18n="hapticsOpt"></span>
+          <i class="sw"><b></b></i>
+        </button>
+        <button class="set-tog span2" id="setWeather" type="button" aria-pressed="true">
+          <span class="set-tog-lab" data-i18n="weatherOpt"></span>
+          <i class="sw"><b></b></i>
+        </button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-row-lab" data-i18n="languageOpt"></span>
+        <div class="seg seg-mini" id="setLangSeg" role="group">
+          <button data-lang="ar" type="button">العربية</button>
+          <button data-lang="en" type="button">English</button>
+        </div>
+      </div>
+
+      <div class="set-actions">
+        <button id="btnReplayTut" class="btn ghost" type="button">
+          <span class="btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 5.2v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <b data-i18n="replayTut"></b>
+        </button>
+      </div>
+      <button id="setDone" class="btn primary wide" type="button"><b data-i18n="done"></b></button>
+      <div class="credit-line set-credit"><b data-i18n="devStudio"></b><i></i><span data-i18n="devRole"></span></div>
+    </div>
+  </section>
+
+  <!-- ================= GAME OVER ================= -->
+  <section id="gameover" class="overlay modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet over-sheet" id="overSheet">
+      <div class="over-burst" id="overBurst"><div class="over-emblem" id="overEmblem"></div></div>
+      <div class="sheet-over" id="overKicker"></div>
+      <h2 class="over-title" id="overTitle"></h2>
+      <div class="over-stars" id="overStars"></div>
+      <div class="over-reason" id="overReason"></div>
+      <div class="over-achs" id="overAchs"></div>
+      <div class="over-stats" id="overStats"></div>
+      <div class="over-actions">
+        <button id="btnAgain" class="btn primary wide" type="button">
+          <span class="btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span>
+          <b data-i18n="playAgain"></b>
+        </button>
+        <button id="btnOverMenu" class="btn ghost wide" type="button"><span data-i18n="mainMenu"></span></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/units.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
