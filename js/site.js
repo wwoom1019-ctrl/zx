@@ -13,14 +13,12 @@
     navCta: 'Get the beta',
     heroBadge: 'Open beta is live now',
     heroTag: 'Tactical warfare on a frozen front',
-    heroLead: "Command your army in real-time battles on an arctic front. Capture towns, blow up depots and cut bridges, and break the enemy's reserves — a complete tactics game that runs offline, by ZX Company.",
-    dlBtn: 'Download the beta',
-    dlBtnSub: 'AntiGem package · 131 KB',
-    playBtn: 'Play in browser',
-    playBtnSub: 'No install needed',
+    heroLead: "Command your army in real-time battles on an arctic front. Capture towns, blow up depots and cut bridges, and break the enemy's reserves — a complete tactics game that runs offline, built as an Android app by ZX Company.",
+    dlBtn: 'Download the beta app (APK)',
+    dlBtnSub: 'Android 7.0+ · 155 KB',
     factOffline: 'Works offline',
     factFree: 'Free open beta',
-    factTouch: 'Built for touch',
+    factAndroid: 'Standalone Android app',
     fcTopB: 'Version 1.2.1',
     fcTopS: 'Open beta build',
     fcBotB: '3 maps · 3 modes',
@@ -50,31 +48,33 @@
     chip2: 'Polar night',
     chip3: 'Drifting snow',
     chip4: 'Shifting visibility',
-    dlTitle: 'Try Sector Zero now',
-    dlLead: 'Version 1.2.1 is a free open beta. Install the signed AntiGem package for the full offline game, or play straight from your browser with nothing to install.',
-    dlTagApp: 'For AntiGem users',
-    dlAppTitle: 'Full app package',
+    dlTitle: 'Download Sector Zero now',
+    dlLead: 'Version 1.2.1 is a free open beta. Download the APK straight to your phone and install it — the complete game, offline, with no accounts and no ads.',
+    dlTagApp: 'Android app',
+    dlAppTitle: 'Phone app package',
     metaVerL: 'Version',
     metaSizeL: 'Size',
+    metaAndroidL: 'Requires',
     metaIdL: 'App ID',
-    dlPrimaryBtn: 'Download package (.agapp)',
+    dlPrimaryBtn: 'Download the Android app (.apk)',
     dlCopyBtn: 'Copy download link',
-    dlSigned: 'Digitally signed with developer key',
-    stepsTitle: 'How to install',
-    step1B: 'Download the package',
-    step1S: 'On a phone with AntiGem installed.',
-    step2B: 'Open it to install',
-    step2S: 'Tap the file in Downloads and choose “Mini app installer”, or use Mini Apps → Install from a link with the copy-link button above.',
-    step3B: 'Confirm the install',
-    step3S: 'The game runs offline, and future updates arrive under the same signature.',
-    dlTagWeb: 'No install needed',
-    dlWebTitle: 'Play right in your browser',
-    dlWebText: 'The complete game runs straight in your phone or desktop browser — no download, no account. Your progress is saved automatically on your device.',
-    webLi1: 'Touch controls on phones and mouse on desktop.',
-    webLi2: 'Same maps, modes and content as the package.',
-    webLi3: 'No accounts, no ads, no tracking — we collect no data.',
-    dlPlayBtn: 'Play Sector Zero now',
-    dlPlayNote: 'Best played in portrait and full screen. Audio starts after your first tap.',
+    dlSigned: 'APK file digitally signed and ready to install directly',
+    stepsTitle: 'How to install on Android',
+    step1B: 'Download the APK',
+    step1S: 'Tap the download button above on your phone.',
+    step2B: 'Open the file and install',
+    step2S: 'If Android asks to allow installs from this source, allow it, then tap Install.',
+    step3B: 'Open the game',
+    step3S: 'The Sector Zero icon appears on your home screen. The full game runs offline.',
+    dlTagAppInfo: 'On your phone',
+    dlWhyTitle: 'The full game in one app',
+    dlWhyText: 'A standalone phone edition of Sector Zero: open it from your home screen and play straight away — no browser, no internet.',
+    appLi1: 'Standalone Android app — install directly from the APK, no store needed.',
+    appLi2: 'The complete content: 6 units, 3 maps, 3 modes, weather and day–night.',
+    appLi3: 'No accounts, no ads, no tracking — the app requests no internet permission.',
+    appLi4: 'Your progress and settings save automatically on your device.',
+    reqTitle: 'Requirements',
+    reqText: 'Android 7.0 (Nougat) or newer · 155 KB · portrait screen.',
     betaTitle: 'About the beta',
     betaText: 'Version 1.2.1 is an open beta: features and balance may still change, and feedback on GitHub is welcome.',
     aboutTitle: 'ZX Company',
@@ -93,19 +93,18 @@
     val3T: 'Always improving',
     val3D: 'Regular beta updates shaped by player feedback.',
     footTagline: 'Tactical games that run offline.',
-    footPlay: 'Play in browser',
     footRights: 'ZX Company. All rights reserved.'
   };
 
   var META = {
     ar: {
-      title: 'شركة زي اكس | Sector Zero — نسخة البيتا',
-      desc: 'Sector Zero لعبة حرب تكتيكية لحظية من تطوير شركة زي اكس. حمّل نسخة البيتا المجانية لهاتفك أو العبها فورًا في المتصفح.',
+      title: 'شركة زي اكس | Sector Zero — تطبيق الأندرويد (بيتا)',
+      desc: 'Sector Zero لعبة حرب تكتيكية لحظية من تطوير شركة زي اكس. حمّل تطبيق الأندرويد (APK) لنسخة البيتا المجانية والعب دون اتصال.',
       site: 'شركة زي اكس'
     },
     en: {
-      title: 'ZX Company | Sector Zero — Open Beta',
-      desc: 'Sector Zero is a real-time tactical war game by ZX Company. Download the free open beta for your phone or play it right in your browser.',
+      title: 'ZX Company | Sector Zero — Android App (Open Beta)',
+      desc: 'Sector Zero is a real-time tactical war game by ZX Company. Download the free open beta Android app (APK) and play offline.',
       site: 'ZX Company'
     }
   };
@@ -208,7 +207,7 @@
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2700);
   }
 
-  /* ---------- copy the .agapp download link (for AntiGem "Install from a link") ---------- */
+  /* ---------- copy the APK download link ---------- */
   function fallbackCopy(text) {
     try {
       var ta = document.createElement('textarea');
@@ -235,7 +234,7 @@
 
   if (copyBtn) {
     copyBtn.addEventListener('click', function () {
-      var url = new URL('downloads/Sector-Zero-1.2.1-beta.agapp', window.location.href).href;
+      var url = new URL('downloads/Sector-Zero-1.2.1-beta.apk', window.location.href).href;
       copyText(url).then(function (ok) {
         var txt = EXTRA[lang];
         showToast(ok ? txt.copied : txt.copyFail, !ok);
