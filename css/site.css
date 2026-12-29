@@ -694,6 +694,53 @@ a:focus-visible, button:focus-visible {
   line-height: 1.5;
 }
 
+.release {
+  margin-top: 20px;
+  padding: 26px 30px 28px;
+  border-radius: 30px;
+  border: 1px solid rgba(195, 224, 74, .18);
+  background:
+    radial-gradient(520px 280px at 88% 0%, rgba(195, 224, 74, .08), transparent 70%),
+    linear-gradient(120deg, rgba(21, 39, 48, .86), rgba(12, 23, 29, .93));
+}
+.release-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
+.release-head .overline { margin-bottom: 0; }
+.release-head h3 { margin: 0; font-size: clamp(19px, 2.4vw, 26px); font-weight: 900; line-height: 1.4; color: var(--txt); }
+.release-ver {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(195, 224, 74, .42);
+  background: rgba(195, 224, 74, .08);
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  line-height: 1.5;
+}
+.rel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.rel-item {
+  padding: 15px 15px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(191, 227, 245, .12);
+  background: rgba(8, 17, 22, .42);
+}
+.rel-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: rgba(195, 224, 74, .11);
+  border: 1px solid rgba(195, 224, 74, .2);
+  color: var(--lime);
+}
+.rel-ico svg { width: 18px; height: 18px; }
+.rel-ico.ice { color: var(--ice); background: rgba(191, 227, 245, .08); border-color: rgba(191, 227, 245, .2); }
+.rel-ico.amber { color: var(--amber); background: rgba(255, 179, 71, .09); border-color: rgba(255, 179, 71, .22); }
+.rel-item b { display: block; margin: 10px 0 4px; font-size: 13.5px; font-weight: 900; line-height: 1.45; color: var(--txt); }
+.rel-item span:not(.rel-ico) { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.72; }
+[dir="ltr"] .rel-item span:not(.rel-ico) { line-height: 1.58; }
+
 /* ==========================================================================
    Download section
    ========================================================================== */
@@ -1038,6 +1085,7 @@ a:focus-visible, button:focus-visible {
   .fc-top { inset-inline-start: 0; }
   .fc-bot { inset-inline-end: 0; }
   .weather { grid-template-columns: 250px 1fr; gap: 26px; padding: 26px 28px; }
+  .rel-grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 900px) {
@@ -1068,6 +1116,7 @@ a:focus-visible, button:focus-visible {
   .weather-copy .overline { margin-inline: auto; }
   .weather-copy p { margin-inline: auto; }
   .chips { justify-content: center; }
+  .release-head { justify-content: center; text-align: center; }
 
   .dl-grid { grid-template-columns: 1fr; }
   .about-in { grid-template-columns: 1fr; gap: 34px; }
@@ -1125,6 +1174,12 @@ a:focus-visible, button:focus-visible {
   .phone-weather { width: min(200px, 56vw); }
   .weather-copy p { font-size: 13.5px; line-height: 1.85; }
   .chips li { padding: 5px 10px; font-size: 11.5px; }
+  .release { padding: 20px 16px 22px; border-radius: 24px; }
+  .rel-grid { grid-template-columns: 1fr; gap: 10px; }
+  .rel-item { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: start; padding: 13px 13px 14px; }
+  .rel-ico { grid-row: 1 / span 2; }
+  .rel-item b { margin: 1px 0 3px; }
+  .rel-item span:not(.rel-ico) { grid-column: 2; }
 
   .dl-card { padding: 21px 16px; border-radius: 24px; }
   .dl-head { gap: 8px; }
